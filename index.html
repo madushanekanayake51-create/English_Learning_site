@@ -63,6 +63,45 @@ button {
 button:hover {
   background: #243b80;
 }
+.word-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.word-row .listen-btn,
+.voice-btn {
+  width: 42px;
+  min-width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.1rem;
+  line-height: 42px;
+}
+.pronoun-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+.pronoun-item {
+  background: #eef4ff;
+  border: 1px solid #cbd8f4;
+  border-radius: 12px;
+  padding: 12px;
+}
+.pronoun-item strong {
+  display: block;
+  color: #243b80;
+  font-size: 1.05rem;
+  margin-bottom: 4px;
+}
+.voice-status {
+  min-height: 24px;
+  margin: 12px 0 0;
+  color: #243b80;
+  font-weight: 700;
+}
 </style>
 </head>
 <body>
@@ -77,6 +116,31 @@ button:hover {
 <div class="card">
 <h2>Welcome! 👋</h2>
 <p>Improve your English step by step.</p>
+</div>
+
+<div class="card">
+<h2>🎤 Voice Access</h2>
+<p>Listen to a word or practice saying it aloud.</p>
+<button id="startVoice" class="voice-btn" title="Start voice practice" aria-label="Start voice practice">🎤</button>
+<p id="voiceStatus" class="voice-status">Tap the microphone to start.</p>
+</div>
+
+<div class="card">
+<h2>👤 English Pronouns</h2>
+<div class="pronoun-grid">
+  <div class="pronoun-item"><strong>I = මම</strong>I am a student.</div>
+  <div class="pronoun-item"><strong>You = ඔයා / ඔබ</strong>You are kind.</div>
+  <div class="pronoun-item"><strong>He = ඔහු</strong>He is my friend.</div>
+  <div class="pronoun-item"><strong>She = ඇය</strong>She is a teacher.</div>
+  <div class="pronoun-item"><strong>It = එය</strong>It is a book.</div>
+  <div class="pronoun-item"><strong>We = අපි</strong>We are learning.</div>
+  <div class="pronoun-item"><strong>They = ඔවුන්</strong>They are happy.</div>
+  <div class="pronoun-item"><strong>My = මගේ</strong>This is my bag.</div>
+  <div class="pronoun-item"><strong>Your = ඔබගේ / ඔයාගේ</strong>This is your pen.</div>
+  <div class="pronoun-item"><strong>His = ඔහුගේ</strong>This is his car.</div>
+  <div class="pronoun-item"><strong>Her = ඇයගේ</strong>This is her phone.</div>
+  <div class="pronoun-item"><strong>Our = අපගේ</strong>This is our school.</div>
+</div>
 </div>
 
 <div class="card">
@@ -522,5 +586,79 @@ Beautiful = කැතයි
 </div>
 
 </div>
+<script>
+function speakEnglish(text) {
+  if (!("speechSynthesis" in window)) {
+    document.getElementById("voiceStatus").textContent =
+      "Voice playback is not supported by this browser.";
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "en-US";
+  utterance.rate = 0.85;
+  window.speechSynthesis.speak(utterance);
+}
+
+document.querySelectorAll(
+  ".card p"
+).forEach((paragraph) => {
+  const text = paragraph.textContent.trim();
+  if (!text.includes("=") || text.startsWith("ඔ") || paragraph.querySelector("button")) return;
+
+  const equalsIndex = text.indexOf("=");
+  const englishWord = text.slice(0, equalsIndex).trim();
+  if (!englishWord) return;
+
+  paragraph.classList.add("word-row");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "listen-btn";
+  button.textContent = "🔊";
+  button.title = "Listen to " + englishWord;
+  button.setAttribute("aria-label", "Listen to " + englishWord);
+  button.addEventListener("click", () => speakEnglish(englishWord));
+  paragraph.appendChild(button);
+});
+
+const startVoice = document.getElementById("startVoice");
+const voiceStatus = document.getElementById("voiceStatus");
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if (startVoice) {
+  if (!SpeechRecognition) {
+    startVoice.disabled = true;
+    voiceStatus.textContent =
+      "Voice recognition is not supported. Voice listening works in Chrome and Edge.";
+  } else {
+    const recognition = new SpeechRecognition();
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+    recognition.continuous = false;
+
+    startVoice.addEventListener("click", () => {
+      recognition.start();
+      voiceStatus.textContent = "Listening...";
+    });
+
+    recognition.addEventListener("result", (event) => {
+      const heard = event.results[0][0].transcript;
+      voiceStatus.textContent = "You said: " + heard;
+    });
+
+    recognition.addEventListener("error", (event) => {
+      voiceStatus.textContent = "Voice error: " + event.error;
+    });
+
+    recognition.addEventListener("end", () => {
+      if (voiceStatus.textContent === "Listening...") {
+        voiceStatus.textContent = "No speech detected. Try again.";
+      }
+    });
+  }
+}
+</script>
 </body>
 </html>
