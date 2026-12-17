@@ -145,6 +145,57 @@ button:hover {
 .speaking-answer.visible {
   display: block;
 }
+.speaking-pronouns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.speaking-pronoun {
+  border: 1px solid #cbd8f4;
+  border-radius: 999px;
+  background: #f7f9ff;
+  color: #243b80;
+  padding: 7px 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.speaking-pronoun:hover {
+  background: #e9efff;
+}
+.speaking-answer-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0 4px;
+}
+.speaking-answer-input {
+  flex: 1 1 240px;
+  min-height: 42px;
+  box-sizing: border-box;
+  border: 2px solid #cbd8f4;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: white;
+  font: inherit;
+  outline: none;
+}
+.speaking-answer-input:focus {
+  border-color: #3155b7;
+  box-shadow: 0 0 0 3px rgba(49, 85, 183, 0.12);
+}
+.speaking-answer-feedback {
+  min-height: 24px;
+  margin: 8px 0 0;
+  font-weight: 700;
+}
+.speaking-answer-feedback.correct {
+  color: #16794c;
+}
+.speaking-answer-feedback.incorrect {
+  color: #b42318;
+}
 .speaking-counter {
   color: #52658f;
   font-weight: 700;
@@ -748,6 +799,23 @@ button:hover {
   <span id="speakingSinhala">ඔයාට කොහොමද?</span>
   <div class="speaking-answer" id="speakingAnswer">I am fine, thank you.</div>
 </div>
+<div class="speaking-pronouns" aria-label="Pronouns">
+  <button type="button" class="speaking-pronoun" data-pronoun="I">I</button>
+  <button type="button" class="speaking-pronoun" data-pronoun="You">You</button>
+  <button type="button" class="speaking-pronoun" data-pronoun="He">He</button>
+  <button type="button" class="speaking-pronoun" data-pronoun="She">She</button>
+  <button type="button" class="speaking-pronoun" data-pronoun="It">It</button>
+  <button type="button" class="speaking-pronoun" data-pronoun="We">We</button>
+  <button type="button" class="speaking-pronoun" data-pronoun="They">They</button>
+</div>
+<form class="speaking-answer-form" id="speakingAnswerForm">
+  <label for="speakingAnswerInput" hidden>Type your answer</label>
+  <input class="speaking-answer-input" id="speakingAnswerInput"
+    type="text" autocomplete="off"
+    placeholder="Type your English answer here...">
+  <button type="submit">Check answer</button>
+</form>
+<p class="speaking-answer-feedback" id="speakingAnswerFeedback" aria-live="polite"></p>
 <div class="speaking-actions">
   <button type="button" id="speakingListen">🔊 Listen</button>
   <button type="button" id="speakingAnswerButton" class="speaking-secondary">Show answer</button>
@@ -793,8 +861,25 @@ const speakingSinhala = document.getElementById("speakingSinhala");
 const speakingAnswer = document.getElementById("speakingAnswer");
 const speakingCounter = document.getElementById("speakingCounter");
 const speakingAnswerButton = document.getElementById("speakingAnswerButton");
+const speakingAnswerForm = document.getElementById("speakingAnswerForm");
+const speakingAnswerInput = document.getElementById("speakingAnswerInput");
+const speakingAnswerFeedback = document.getElementById("speakingAnswerFeedback");
 let filteredQuestions = speakingBank.questions;
 let currentQuestionIndex = 0;
+
+function normalizeAnswer(value) {
+  return value
+    .toLowerCase()
+    .replace(/[.!?,]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function clearAnswerPractice() {
+  speakingAnswerInput.value = "";
+  speakingAnswerFeedback.textContent = "";
+  speakingAnswerFeedback.className = "speaking-answer-feedback";
+}
 
 if (speakingCategory) {
   const allOption = document.createElement("option");
@@ -828,6 +913,7 @@ if (speakingCategory) {
       speakingSinhala.textContent = "Search phrase එක වෙනස් කරලා උත්සාහ කරන්න.";
       speakingAnswer.textContent = "";
       speakingCounter.textContent = "0 of 0";
+      clearAnswerPractice();
       return;
     }
 
@@ -843,6 +929,7 @@ if (speakingCategory) {
     speakingAnswer.textContent = item.answer;
     speakingAnswer.classList.remove("visible");
     speakingAnswerButton.textContent = "Show answer";
+    clearAnswerPractice();
     speakingCounter.textContent =
       (currentQuestionIndex + 1).toLocaleString() +
       " of " +
@@ -852,6 +939,53 @@ if (speakingCategory) {
       " · #" +
       item.id.toLocaleString();
   }
+
+  document.querySelectorAll(".speaking-pronoun").forEach((button) => {
+    button.addEventListener("click", () => {
+      const pronoun = button.dataset.pronoun;
+      const start = speakingAnswerInput.selectionStart || speakingAnswerInput.value.length;
+      const end = speakingAnswerInput.selectionEnd || speakingAnswerInput.value.length;
+      const value = speakingAnswerInput.value;
+      speakingAnswerInput.value =
+        value.slice(0, start) +
+        (start > 0 && !/\s$/.test(value.slice(0, start)) ? " " : "") +
+        pronoun +
+        " " +
+        value.slice(end);
+      const cursor = start + pronoun.length + 1;
+      speakingAnswerInput.focus();
+      speakingAnswerInput.setSelectionRange(cursor, cursor);
+    });
+  });
+
+  speakingAnswerForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (filteredQuestions.length === 0) return;
+
+    const typedAnswer = speakingAnswerInput.value;
+    if (!typedAnswer.trim()) {
+      speakingAnswerFeedback.textContent = "Answer එකක් type කරන්න.";
+      speakingAnswerFeedback.className =
+        "speaking-answer-feedback incorrect";
+      return;
+    }
+
+    const item = filteredQuestions[currentQuestionIndex];
+    const userAnswer = normalizeAnswer(typedAnswer);
+    const correctAnswer = normalizeAnswer(item.answer);
+    if (userAnswer === correctAnswer) {
+      speakingAnswerFeedback.textContent =
+        "Correct! දැන් answer එක නැවත කියවන්න.";
+      speakingAnswerFeedback.className =
+        "speaking-answer-feedback correct";
+      speakEnglish(item.answer);
+    } else {
+      speakingAnswerFeedback.textContent =
+        "Try again. Correct answer: " + item.answer;
+      speakingAnswerFeedback.className =
+        "speaking-answer-feedback incorrect";
+    }
+  });
 
   speakingCategory.addEventListener("change", applySpeakingFilters);
   speakingSearch.addEventListener("input", applySpeakingFilters);
