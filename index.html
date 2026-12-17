@@ -6,21 +6,20 @@
 <title>English Learning</title>
 <style>
 body {
- body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background: linear-gradient(
-    135deg,
-    #dbeafe,
-    #e9d5ff,
-    #fce7f3
-  );
+  background-image:
+    linear-gradient(rgba(219, 234, 254, 0.35), rgba(252, 231, 243, 0.35)),
+    url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1920&q=85");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
   color: #222;
   min-height: 100vh;
 }
-}
 header {
-  background: #243b80;
+  background: rgba(36, 59, 128, 0.92);
   color: white;
   padding: 25px;
   text-align: center;
@@ -31,11 +30,12 @@ header {
   margin: auto;
 }
 .card {
-  background: white;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
   padding: 22px;
   margin: 15px 0;
   border-radius: 15px;
-  box-shadow: 0 3px 12px #ddd;
+  box-shadow: 0 3px 18px rgba(36, 59, 128, 0.25);
 }
 button {
   background: #3155b7;
@@ -44,6 +44,9 @@ button {
   border: none;
   border-radius: 8px;
   cursor: pointer;
+}
+button:hover {
+  background: #243b80;
 }
 </style>
 </head>
