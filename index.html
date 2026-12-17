@@ -102,6 +102,57 @@ button:hover {
   color: #243b80;
   font-weight: 700;
 }
+.speaking-toolbar,
+.speaking-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0;
+}
+.speaking-toolbar select,
+.speaking-toolbar input {
+  min-height: 42px;
+  border: 1px solid #cbd8f4;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: white;
+  font: inherit;
+}
+.speaking-toolbar input {
+  flex: 1 1 220px;
+}
+.speaking-question {
+  background: #eef4ff;
+  border-left: 5px solid #3155b7;
+  border-radius: 10px;
+  padding: 18px;
+  margin: 14px 0;
+}
+.speaking-question strong {
+  display: block;
+  color: #243b80;
+  font-size: clamp(1.15rem, 4vw, 1.5rem);
+  margin-bottom: 8px;
+}
+.speaking-answer {
+  display: none;
+  background: #fff8df;
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 10px;
+}
+.speaking-answer.visible {
+  display: block;
+}
+.speaking-counter {
+  color: #52658f;
+  font-weight: 700;
+}
+.speaking-secondary {
+  background: #e9efff;
+  color: #243b80;
+}
 </style>
 </head>
 <body>
@@ -567,11 +618,26 @@ button:hover {
 
 <div class="card">
 <h2>🗣️ Speaking Practice</h2>
-<p>How are you?</p>
-<p>ඔයාට කොහොමද?</p>
-<button onclick="alert('I am fine, thank you!')">
-Practice
-</button>
+<p>Practice from a library of 50,000 simple English questions.</p>
+<div class="speaking-toolbar">
+  <label for="speakingCategory">Category:</label>
+  <select id="speakingCategory" aria-label="Question category"></select>
+  <label for="speakingSearch">Search:</label>
+  <input id="speakingSearch" type="search" placeholder="Example: family, food, school">
+</div>
+<div class="speaking-question">
+  <span class="speaking-counter" id="speakingCounter"></span>
+  <strong id="speakingQuestion">How are you?</strong>
+  <span id="speakingSinhala">ඔයාට කොහොමද?</span>
+  <div class="speaking-answer" id="speakingAnswer">I am fine, thank you.</div>
+</div>
+<div class="speaking-actions">
+  <button type="button" id="speakingListen">🔊 Listen</button>
+  <button type="button" id="speakingAnswerButton" class="speaking-secondary">Show answer</button>
+  <button type="button" id="speakingRandom" class="speaking-secondary">🎲 Random</button>
+  <button type="button" id="speakingPrevious">⬅ Previous</button>
+  <button type="button" id="speakingNext">Next ➡</button>
+</div>
 </div>
 
 <div class="card">
@@ -586,6 +652,7 @@ Beautiful = කැතයි
 </div>
 
 </div>
+<script src="speaking-questions.js"></script>
 <script>
 function speakEnglish(text) {
   if (!("speechSynthesis" in window)) {
@@ -599,6 +666,110 @@ function speakEnglish(text) {
   utterance.lang = "en-US";
   utterance.rate = 0.85;
   window.speechSynthesis.speak(utterance);
+}
+
+const speakingBank = window.speakingQuestionBank;
+const speakingCategory = document.getElementById("speakingCategory");
+const speakingSearch = document.getElementById("speakingSearch");
+const speakingQuestion = document.getElementById("speakingQuestion");
+const speakingSinhala = document.getElementById("speakingSinhala");
+const speakingAnswer = document.getElementById("speakingAnswer");
+const speakingCounter = document.getElementById("speakingCounter");
+const speakingAnswerButton = document.getElementById("speakingAnswerButton");
+let filteredQuestions = speakingBank.questions;
+let currentQuestionIndex = 0;
+
+if (speakingCategory) {
+  const allOption = document.createElement("option");
+  allOption.value = "All";
+  allOption.textContent = "All (50,000)";
+  speakingCategory.appendChild(allOption);
+
+  speakingBank.categories.forEach((category) => {
+    const option = document.createElement("option");
+    option.value = category;
+    option.textContent = category + " (2,500)";
+    speakingCategory.appendChild(option);
+  });
+
+  function applySpeakingFilters() {
+    const category = speakingCategory.value;
+    const search = speakingSearch.value.trim().toLowerCase();
+
+    filteredQuestions = speakingBank.questions.filter((item) => {
+      const matchesCategory = category === "All" || item.category === category;
+      const matchesSearch =
+        !search ||
+        item.question.toLowerCase().includes(search) ||
+        item.answer.toLowerCase().includes(search) ||
+        item.category.toLowerCase().includes(search);
+      return matchesCategory && matchesSearch;
+    });
+
+    if (filteredQuestions.length === 0) {
+      speakingQuestion.textContent = "No questions found.";
+      speakingSinhala.textContent = "Search phrase එක වෙනස් කරලා උත්සාහ කරන්න.";
+      speakingAnswer.textContent = "";
+      speakingCounter.textContent = "0 of 0";
+      return;
+    }
+
+    currentQuestionIndex = 0;
+    showSpeakingQuestion();
+  }
+
+  function showSpeakingQuestion() {
+    if (filteredQuestions.length === 0) return;
+    const item = filteredQuestions[currentQuestionIndex];
+    speakingQuestion.textContent = item.question;
+    speakingSinhala.textContent = item.sinhala;
+    speakingAnswer.textContent = item.answer;
+    speakingAnswer.classList.remove("visible");
+    speakingAnswerButton.textContent = "Show answer";
+    speakingCounter.textContent =
+      (currentQuestionIndex + 1).toLocaleString() +
+      " of " +
+      filteredQuestions.length.toLocaleString() +
+      " · " +
+      item.category +
+      " · #" +
+      item.id.toLocaleString();
+  }
+
+  speakingCategory.addEventListener("change", applySpeakingFilters);
+  speakingSearch.addEventListener("input", applySpeakingFilters);
+
+  document.getElementById("speakingListen").addEventListener("click", () => {
+    speakEnglish(speakingQuestion.textContent);
+  });
+
+  speakingAnswerButton.addEventListener("click", () => {
+    const visible = speakingAnswer.classList.toggle("visible");
+    speakingAnswerButton.textContent = visible ? "Hide answer" : "Show answer";
+  });
+
+  document.getElementById("speakingRandom").addEventListener("click", () => {
+    if (filteredQuestions.length === 0) return;
+    currentQuestionIndex = Math.floor(Math.random() * filteredQuestions.length);
+    showSpeakingQuestion();
+  });
+
+  document.getElementById("speakingPrevious").addEventListener("click", () => {
+    if (filteredQuestions.length === 0) return;
+    currentQuestionIndex =
+      (currentQuestionIndex - 1 + filteredQuestions.length) %
+      filteredQuestions.length;
+    showSpeakingQuestion();
+  });
+
+  document.getElementById("speakingNext").addEventListener("click", () => {
+    if (filteredQuestions.length === 0) return;
+    currentQuestionIndex =
+      (currentQuestionIndex + 1) % filteredQuestions.length;
+    showSpeakingQuestion();
+  });
+
+  showSpeakingQuestion();
 }
 
 document.querySelectorAll(
