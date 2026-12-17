@@ -153,6 +153,123 @@ button:hover {
   background: #e9efff;
   color: #243b80;
 }
+.vocabulary-library {
+  background:
+    linear-gradient(135deg, rgba(255, 248, 227, 0.96), rgba(250, 252, 255, 0.96)),
+    #fff;
+  border: 1px solid #e5dac1;
+  box-shadow: 0 12px 35px rgba(61, 45, 22, 0.16);
+}
+.library-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 2px solid #b79a66;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+}
+.library-heading h2 {
+  margin: 0;
+  color: #31466f;
+  font-family: "Playfair Display", Georgia, serif;
+}
+.library-count {
+  flex: 0 0 auto;
+  background: #31466f;
+  color: #fff;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.library-search {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 46px;
+  margin-bottom: 14px;
+  border: 2px solid #d7c79f;
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.92);
+  font: inherit;
+  outline: none;
+}
+.library-search:focus {
+  border-color: #3155b7;
+  box-shadow: 0 0 0 3px rgba(49, 85, 183, 0.12);
+}
+.library-shelf {
+  display: grid;
+  gap: 10px;
+}
+.library-category {
+  overflow: hidden;
+  border: 1px solid #ded6c4;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 4px 12px rgba(71, 58, 35, 0.08);
+}
+.library-category summary {
+  position: relative;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  background: linear-gradient(90deg, #f7efda, #fffaf0);
+  color: #31466f;
+  font-weight: 700;
+  padding: 14px 48px 14px 16px;
+  border-bottom: 1px solid transparent;
+}
+.library-category summary::-webkit-details-marker {
+  display: none;
+}
+.library-category summary::after {
+  content: "+";
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #3155b7;
+  color: #fff;
+  line-height: 1;
+}
+.library-category[open] summary {
+  border-bottom-color: #ded6c4;
+}
+.library-category[open] summary::after {
+  content: "-";
+}
+.word-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+  padding: 12px;
+}
+.vocab-word {
+  margin: 0;
+  min-height: 46px;
+  padding: 8px 10px;
+  border: 1px solid #e1e7f3;
+  border-radius: 9px;
+  background: #f8faff;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.vocab-word:hover {
+  transform: translateY(-1px);
+  border-color: #aab9dc;
+}
+.vocab-word.hidden {
+  display: none;
+}
+.library-category.filtered-empty {
+  display: none;
+}
 </style>
 </head>
 <body>
@@ -194,7 +311,7 @@ button:hover {
 </div>
 </div>
 
-<div class="card">
+<div class="card vocabulary-source">
 <h2>📚 English Vocabulary</h2>
 
 <h3>Daily Words</h3>
@@ -234,7 +351,7 @@ button:hover {
 <p>Learn = ඉගෙනගන්නවා</p>
 </div>
 
-<div class="card">
+<div class="card vocabulary-source">
 <h2>📚 English Vocabulary – 100 New Words</h2>
 
 <h3>People &amp; Family</h3>
@@ -358,7 +475,7 @@ button:hover {
 <p>Enough = ප්‍රමාණවත්</p>
 </div>
 
-<div class="card">
+<div class="card vocabulary-source">
 <h2>📚 English Vocabulary – 250 More Words</h2>
 
 <h3>1. Body Parts</h3>
@@ -770,6 +887,91 @@ if (speakingCategory) {
   });
 
   showSpeakingQuestion();
+}
+
+const vocabularySources = document.querySelectorAll(".vocabulary-source");
+if (vocabularySources.length) {
+  const vocabularyContent = Array.from(vocabularySources).map((source) =>
+    Array.from(source.querySelectorAll("h3, p")).map((element) =>
+      element.cloneNode(true)
+    )
+  );
+  const library = vocabularySources[0];
+  library.classList.add("vocabulary-library");
+  library.innerHTML = `
+    <div class="library-heading">
+      <h2>📚 English Word Library</h2>
+      <span class="library-count" id="libraryCount"></span>
+    </div>
+    <input class="library-search" id="librarySearch" type="search"
+      placeholder="Search an English or Sinhala word..." aria-label="Search vocabulary">
+    <div class="library-shelf" id="libraryShelf"></div>
+  `;
+
+  const shelf = library.querySelector("#libraryShelf");
+  let categoryIndex = 0;
+  let wordCount = 0;
+
+  vocabularyContent.forEach((elements) => {
+    let currentCategory = null;
+    let currentGrid = null;
+
+    elements.forEach((element) => {
+      if (element.tagName === "H3") {
+        currentCategory = document.createElement("details");
+        currentCategory.className = "library-category";
+        if (categoryIndex === 0) currentCategory.open = true;
+
+        const summary = document.createElement("summary");
+        summary.textContent = element.textContent.trim();
+        currentCategory.appendChild(summary);
+
+        currentGrid = document.createElement("div");
+        currentGrid.className = "word-grid";
+        currentCategory.appendChild(currentGrid);
+        shelf.appendChild(currentCategory);
+        categoryIndex += 1;
+        return;
+      }
+
+      if (element.textContent.includes("=") && currentGrid) {
+        const word = element.cloneNode(true);
+        word.classList.add("vocab-word");
+        currentGrid.appendChild(word);
+        wordCount += 1;
+      }
+    });
+  });
+
+  vocabularySources.forEach((source, index) => {
+    if (index > 0) source.remove();
+  });
+
+  library.querySelector("#libraryCount").textContent =
+    wordCount + " words";
+
+  const librarySearch = library.querySelector("#librarySearch");
+  librarySearch.addEventListener("input", () => {
+    const query = librarySearch.value.trim().toLowerCase();
+    let visibleCount = 0;
+
+    shelf.querySelectorAll(".library-category").forEach((category) => {
+      let categoryMatches = 0;
+      category.querySelectorAll(".vocab-word").forEach((word) => {
+        const matches = !query || word.textContent.toLowerCase().includes(query);
+        word.classList.toggle("hidden", !matches);
+        if (matches) {
+          categoryMatches += 1;
+          visibleCount += 1;
+        }
+      });
+      category.classList.toggle("filtered-empty", categoryMatches === 0);
+      if (query && categoryMatches > 0) category.open = true;
+    });
+
+    library.querySelector("#libraryCount").textContent =
+      query ? visibleCount + " matches" : wordCount + " words";
+  });
 }
 
 document.querySelectorAll(
