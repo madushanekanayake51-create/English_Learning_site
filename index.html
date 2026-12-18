@@ -321,6 +321,53 @@ button:hover {
 .library-category.filtered-empty {
   display: none;
 }
+.rating-card {
+  text-align: center;
+}
+.rating-card h2 {
+  margin-bottom: 6px;
+}
+.rating-summary {
+  color: #52658f;
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 8px 0 12px;
+}
+.rating-stars {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  direction: ltr;
+}
+.rating-star {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  background: transparent;
+  color: #c7cddd;
+  border: 0;
+  border-radius: 50%;
+  font-size: 2.2rem;
+  line-height: 48px;
+  filter: grayscale(1);
+  transition: transform 0.15s ease, color 0.15s ease, filter 0.15s ease;
+}
+.rating-star:hover,
+.rating-star:focus-visible,
+.rating-star.active {
+  background: transparent;
+  color: #f2b01e;
+  filter: none;
+  transform: scale(1.08);
+  outline: 2px solid #3155b7;
+  outline-offset: 2px;
+}
+.rating-message {
+  min-height: 24px;
+  margin: 12px 0 0;
+  color: #16794c;
+  font-weight: 700;
+}
 </style>
 </head>
 <body>
@@ -836,6 +883,20 @@ Beautiful = කැතයි
 </button>
 </div>
 
+<div class="card rating-card">
+<h2>⭐ Rate this website</h2>
+<p>ඔබේ අත්දැකීම කියන්න</p>
+<div class="rating-stars" id="ratingStars" role="radiogroup" aria-label="Website rating">
+  <button type="button" class="rating-star" role="radio" aria-label="1 star" aria-checked="false" tabindex="0" data-rating="1">★</button>
+  <button type="button" class="rating-star" role="radio" aria-label="2 stars" aria-checked="false" tabindex="-1" data-rating="2">★</button>
+  <button type="button" class="rating-star" role="radio" aria-label="3 stars" aria-checked="false" tabindex="-1" data-rating="3">★</button>
+  <button type="button" class="rating-star" role="radio" aria-label="4 stars" aria-checked="false" tabindex="-1" data-rating="4">★</button>
+  <button type="button" class="rating-star" role="radio" aria-label="5 stars" aria-checked="false" tabindex="-1" data-rating="5">★</button>
+</div>
+<p class="rating-summary" id="ratingSummary" aria-live="polite">0.0 / 5 · 0 ratings</p>
+<p class="rating-message" id="ratingMessage" aria-live="polite"></p>
+</div>
+
 </div>
 <script src="speaking-questions.js"></script>
 <script>
@@ -852,6 +913,177 @@ function speakEnglish(text) {
   utterance.rate = 0.85;
   window.speechSynthesis.speak(utterance);
 }
+
+const ratingStorageKey = "englishAcademyWebsiteRatings";
+const ratingStars = document.getElementById("ratingStars");
+const ratingSummary = document.getElementById("ratingSummary");
+const ratingMessage = document.getElementById("ratingMessage");
+let selectedRating = null;
+let ratingCount = 0;
+let ratingTotal = 0;
+
+try {
+  const savedStats = JSON.parse(localStorage.getItem(ratingStorageKey));
+  if (
+    savedStats &&
+    Number.isInteger(savedStats.count) &&
+    Number.isInteger(savedStats.total)
+  ) {
+    ratingCount = savedStats.count;
+    ratingTotal = savedStats.total;
+  } else if (Array.isArray(savedStats)) {
+    const validVotes = savedStats.filter((vote) =>
+      Number.isInteger(vote) && vote >= 1 && vote <= 5
+    );
+    ratingCount = validVotes.length;
+    ratingTotal = validVotes.reduce((sum, vote) => sum + vote, 0);
+  }
+  const savedUserRating = Number(localStorage.getItem(ratingStorageKey + "User"));
+  if (Number.isInteger(savedUserRating) && savedUserRating >= 1 && savedUserRating <= 5) {
+    selectedRating = savedUserRating;
+  }
+} catch (error) {
+  ratingCount = 0;
+  ratingTotal = 0;
+}
+
+function updateRatingDisplay(selectedRating) {
+  const ratingButtons = ratingStars.querySelectorAll(".rating-star");
+  ratingButtons.forEach((button) => {
+    const value = Number(button.dataset.rating);
+    const active = selectedRating ? value <= selectedRating : false;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-checked", String(value === selectedRating));
+    button.tabIndex = value === (selectedRating || 1) ? 0 : -1;
+  });
+
+  if (ratingCount === 0) {
+    ratingSummary.textContent = "0.0 / 5 · 0 ratings";
+    return;
+  }
+  const average = ratingTotal / ratingCount;
+  ratingSummary.textContent =
+    average.toFixed(1) +
+    " / 5 · " +
+    ratingCount +
+    (ratingCount === 1 ? " rating" : " ratings");
+}
+
+if (ratingStars) {
+  ratingStars.querySelectorAll(".rating-star").forEach((button) => {
+    button.addEventListener("mouseenter", () => {
+      const hoverRating = Number(button.dataset.rating);
+      ratingStars.querySelectorAll(".rating-star").forEach((star) => {
+        star.classList.toggle(
+          "active",
+          Number(star.dataset.rating) <= hoverRating
+        );
+      });
+    });
+
+    button.addEventListener("mouseleave", () => {
+      updateRatingDisplay(selectedRating);
+    });
+
+    button.addEventListener("click", () => {
+      const rating = Number(button.dataset.rating);
+      try {
+        const latestStats = JSON.parse(localStorage.getItem(ratingStorageKey));
+        if (
+          latestStats &&
+          Number.isInteger(latestStats.count) &&
+          Number.isInteger(latestStats.total)
+        ) {
+          ratingCount = latestStats.count;
+          ratingTotal = latestStats.total;
+        }
+        const latestUserRating = Number(
+          localStorage.getItem(ratingStorageKey + "User")
+        );
+        if (
+          Number.isInteger(latestUserRating) &&
+          latestUserRating >= 1 &&
+          latestUserRating <= 5
+        ) {
+          selectedRating = latestUserRating;
+        }
+      } catch (error) {
+        // Keep the current page values if reading storage fails.
+      }
+
+      if (selectedRating) {
+        ratingTotal += rating - selectedRating;
+      } else {
+        ratingCount += 1;
+        ratingTotal += rating;
+      }
+      selectedRating = rating;
+      try {
+        localStorage.setItem(
+          ratingStorageKey,
+          JSON.stringify({ count: ratingCount, total: ratingTotal })
+        );
+        localStorage.setItem(ratingStorageKey + "User", String(rating));
+      } catch (error) {
+        // The rating still works for the current page if storage is unavailable.
+      }
+      updateRatingDisplay(rating);
+      ratingMessage.textContent =
+        rating + " star rating එකක් දැම්මා. ස්තුතියි!";
+    });
+
+    button.addEventListener("keydown", (event) => {
+      let nextRating = Number(button.dataset.rating);
+      if (event.key === "ArrowRight" || event.key === "ArrowUp") {
+        nextRating = Math.min(5, nextRating + 1);
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
+        nextRating = Math.max(1, nextRating - 1);
+      } else if (event.key === "Home") {
+        nextRating = 1;
+      } else if (event.key === "End") {
+        nextRating = 5;
+      } else {
+        return;
+      }
+      event.preventDefault();
+      const nextButton = ratingStars.querySelector(
+        '[data-rating="' + nextRating + '"]'
+      );
+      nextButton.focus();
+      nextButton.click();
+    });
+  });
+  updateRatingDisplay(selectedRating);
+}
+
+window.addEventListener("storage", (event) => {
+  if (event.key !== ratingStorageKey && event.key !== ratingStorageKey + "User") {
+    return;
+  }
+  try {
+    const latestStats = JSON.parse(localStorage.getItem(ratingStorageKey));
+    if (
+      latestStats &&
+      Number.isInteger(latestStats.count) &&
+      Number.isInteger(latestStats.total)
+    ) {
+      ratingCount = latestStats.count;
+      ratingTotal = latestStats.total;
+    }
+    const latestUserRating = Number(
+      localStorage.getItem(ratingStorageKey + "User")
+    );
+    selectedRating =
+      Number.isInteger(latestUserRating) &&
+      latestUserRating >= 1 &&
+      latestUserRating <= 5
+        ? latestUserRating
+        : null;
+    updateRatingDisplay(selectedRating);
+  } catch (error) {
+    // Keep the current page values if a storage event has invalid data.
+  }
+});
 
 const speakingBank = window.speakingQuestionBank;
 const speakingCategory = document.getElementById("speakingCategory");
