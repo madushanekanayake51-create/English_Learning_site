@@ -368,6 +368,40 @@ button:hover {
   color: #16794c;
   font-weight: 700;
 }
+.reviews-heading {
+  margin: 0 0 6px;
+  color: #243b80;
+}
+.reviews-intro {
+  margin: 0 0 18px;
+  color: #52658f;
+}
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+.review {
+  padding: 16px;
+  border: 1px solid #dce5f7;
+  border-radius: 12px;
+  background: #f8faff;
+}
+.review-stars {
+  margin: 0 0 8px;
+  color: #e5a400;
+  letter-spacing: 2px;
+}
+.review blockquote {
+  margin: 0 0 12px;
+  line-height: 1.7;
+}
+.review cite {
+  color: #52658f;
+  font-size: 0.9rem;
+  font-style: normal;
+  font-weight: 700;
+}
 </style>
 </head>
 <body>
@@ -896,6 +930,28 @@ Beautiful = කැතයි
 <p class="rating-summary" id="ratingSummary" aria-live="polite">0.0 / 5 · 0 ratings</p>
 <p class="rating-message" id="ratingMessage" aria-live="polite"></p>
 </div>
+
+<section class="card" aria-labelledby="reviewsHeading">
+  <h2 class="reviews-heading" id="reviewsHeading">💬 Learner Reviews</h2>
+  <p class="reviews-intro">Sample feedback from English learners</p>
+  <div class="review-grid">
+    <article class="review">
+      <p class="review-stars" aria-label="5 out of 5 stars">★★★★★</p>
+      <blockquote>“මෙහි තියෙන වචන සහ ඒවායේ උච්චාරණය අහන්න පුළුවන් නිසා දිනපතා ඉංග්‍රීසි පුහුණු වෙන්න ලේසියි.”</blockquote>
+      <cite>English learner</cite>
+    </article>
+    <article class="review">
+      <p class="review-stars" aria-label="5 out of 5 stars">★★★★★</p>
+      <blockquote>“Speaking practice එකත් pronouns පාඩමත් සරලව පැහැදිලි කරලා තියෙනවා. ආරම්භකයෙකුට හොඳයි.”</blockquote>
+      <cite>English learner</cite>
+    </article>
+    <article class="review">
+      <p class="review-stars" aria-label="5 out of 5 stars">★★★★★</p>
+      <blockquote>“කෙටි පාඩම් සහ quiz එක නිසා ඉගෙනගත්ත දේ නැවත පුහුණු කරගන්න පුළුවන්.”</blockquote>
+      <cite>English learner</cite>
+    </article>
+  </div>
+</section>
 
 </div>
 <script src="speaking-questions.js"></script>
