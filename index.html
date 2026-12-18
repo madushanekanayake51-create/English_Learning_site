@@ -1020,6 +1020,7 @@ Beautiful = කැතයි
 
 </div>
 <script src="speaking-questions.js"></script>
+<script src="word-library-1000.js"></script>
 <script>
 function speakEnglish(text) {
   if (!("speechSynthesis" in window)) {
@@ -1429,6 +1430,31 @@ if (vocabularySources.length) {
       }
     });
   });
+
+  if (Array.isArray(window.englishWordLibrary1000)) {
+    window.englishWordLibrary1000.forEach((group) => {
+      const currentCategory = document.createElement("details");
+      currentCategory.className = "library-category";
+
+      const summary = document.createElement("summary");
+      summary.textContent = group.category;
+      currentCategory.appendChild(summary);
+
+      const currentGrid = document.createElement("div");
+      currentGrid.className = "word-grid";
+      currentCategory.appendChild(currentGrid);
+      shelf.appendChild(currentCategory);
+      categoryIndex += 1;
+
+      group.words.forEach((text) => {
+        const word = document.createElement("p");
+        word.className = "vocab-word";
+        word.textContent = text;
+        currentGrid.appendChild(word);
+        wordCount += 1;
+      });
+    });
+  }
 
   vocabularySources.forEach((source, index) => {
     if (index > 0) source.remove();
