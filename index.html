@@ -538,6 +538,88 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   color: #16794c;
   font-weight: 700;
 }
+.comment-form {
+  max-width: 620px;
+  margin: 18px auto 0;
+  text-align: left;
+}
+.comment-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #31466f;
+  font-weight: 700;
+}
+.comment-text {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 110px;
+  resize: vertical;
+  border: 2px solid #d7c79f;
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.96);
+  font: inherit;
+  line-height: 1.5;
+}
+.comment-text:focus {
+  border-color: #3155b7;
+  box-shadow: 0 0 0 3px rgba(49, 85, 183, 0.12);
+  outline: none;
+}
+.comment-options { display: flex; gap: 10px; margin: 12px 0; }
+.comment-option { flex: 1; }
+.comment-option input { position: absolute; opacity: 0; }
+.comment-option label {
+  display: block;
+  cursor: pointer;
+  border: 2px solid #d7c79f;
+  border-radius: 10px;
+  padding: 10px 12px;
+  text-align: center;
+  background: #fffaf0;
+  color: #31466f;
+  font-weight: 700;
+}
+.comment-option input:checked + label {
+  border-color: #3155b7;
+  background: #eaf0ff;
+  box-shadow: 0 0 0 2px rgba(49, 85, 183, 0.12);
+}
+.comment-option input:focus-visible + label {
+  outline: 2px solid #3155b7;
+  outline-offset: 2px;
+}
+.comment-submit {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: #3155b7;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.comment-submit:hover { background: #243e8f; }
+.comment-status {
+  min-height: 24px;
+  margin: 10px 0 0;
+  color: #16794c;
+  font-weight: 700;
+  text-align: center;
+}
+.user-review-grid { margin-top: 14px; }
+.review-sentiment {
+  display: inline-block;
+  margin: 0 0 8px;
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: #eaf0ff;
+  color: #243b80;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.review-sentiment.bad { background: #fff0f0; color: #a33a3a; }
 .reviews-heading {
   margin: 0 0 6px;
   color: #243b80;
@@ -1180,11 +1262,27 @@ Beautiful = කැතයි
 </div>
 <p class="rating-summary" id="ratingSummary" aria-live="polite">0.0 / 5 · 0 ratings</p>
 <p class="rating-message" id="ratingMessage" aria-live="polite"></p>
+<form class="comment-form" id="learnerCommentForm">
+  <label class="comment-label" for="learnerComment">ඔබට ලැබුණු අත්දැකීම හෝ යෝජනාව ලියන්න</label>
+  <textarea class="comment-text" id="learnerComment" maxlength="500" required placeholder="මෙම වෙබ් අඩවිය ගැන ඔබේ හොඳ හෝ නරක අදහස ලියන්න..."></textarea>
+  <div class="comment-options" role="radiogroup" aria-label="Comment type">
+    <div class="comment-option">
+      <input type="radio" name="commentType" id="commentGood" value="good" required>
+      <label for="commentGood">👍 හොඳයි</label>
+    </div>
+    <div class="comment-option">
+      <input type="radio" name="commentType" id="commentBad" value="bad">
+      <label for="commentBad">👎 වැඩිදියුණු කළ යුතුයි</label>
+    </div>
+  </div>
+  <button class="comment-submit" type="submit">අදහස එකතු කරන්න</button>
+  <p class="comment-status" id="commentStatus" aria-live="polite"></p>
+</form>
 </div>
 
 <section class="card" aria-labelledby="reviewsHeading">
   <h2 class="reviews-heading" id="reviewsHeading">💬 Learner Reviews</h2>
-  <p class="reviews-intro">Sample feedback from English learners</p>
+  <p class="reviews-intro">ඉගෙනුම්කරුවන්ගේ අත්දැකීම් සහ අදහස්</p>
   <div class="review-grid">
     <article class="review">
       <p class="review-stars" aria-label="5 out of 5 stars">★★★★★</p>
@@ -1202,6 +1300,7 @@ Beautiful = කැතයි
       <cite>English learner</cite>
     </article>
   </div>
+  <div class="review-grid user-review-grid" id="userReviewGrid"></div>
 </section>
 
 </div>
@@ -1731,6 +1830,76 @@ if (startVoice) {
     });
   }
 }
+const commentStorageKey = "englishAcademyWebsiteComments";
+const learnerCommentForm = document.getElementById("learnerCommentForm");
+const learnerComment = document.getElementById("learnerComment");
+const commentStatus = document.getElementById("commentStatus");
+const userReviewGrid = document.getElementById("userReviewGrid");
+
+function getStoredComments() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(commentStorageKey));
+    if (!Array.isArray(stored)) return [];
+    return stored.filter((comment) =>
+      comment &&
+      (comment.type === "good" || comment.type === "bad") &&
+      typeof comment.message === "string"
+    );
+  } catch (error) {
+    return [];
+  }
+}
+
+function createUserReview(comment) {
+  const article = document.createElement("article");
+  article.className = "review";
+  const sentiment = document.createElement("p");
+  sentiment.className = "review-sentiment" + (comment.type === "bad" ? " bad" : "");
+  sentiment.textContent = comment.type === "good" ? "👍 හොඳ අදහස" : "👎 වැඩිදියුණු කළ යුතුයි";
+  const blockquote = document.createElement("blockquote");
+  blockquote.textContent = "“" + comment.message + "”";
+  const cite = document.createElement("cite");
+  cite.textContent = "English learner";
+  article.append(sentiment, blockquote, cite);
+  return article;
+}
+
+function renderStoredComments() {
+  if (!userReviewGrid) return;
+  userReviewGrid.replaceChildren();
+  getStoredComments().slice(-20).reverse().forEach((comment) => {
+    userReviewGrid.appendChild(createUserReview(comment));
+  });
+}
+
+if (learnerCommentForm) {
+  learnerCommentForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const message = learnerComment.value.trim();
+    const selectedType = learnerCommentForm.querySelector('input[name="commentType"]:checked');
+    if (!message) {
+      commentStatus.textContent = "කරුණාකර ඔබේ අදහස ලියන්න.";
+      learnerComment.focus();
+      return;
+    }
+    if (!selectedType) {
+      commentStatus.textContent = "අදහස හොඳද නැතහොත් වැඩිදියුණු කළ යුතුද තෝරන්න.";
+      return;
+    }
+    const comments = getStoredComments();
+    comments.push({ type: selectedType.value, message, createdAt: new Date().toISOString() });
+    try {
+      localStorage.setItem(commentStorageKey, JSON.stringify(comments.slice(-20)));
+      commentStatus.textContent = "ඔබේ අදහස එකතු කළා. ස්තුතියි!";
+      learnerCommentForm.reset();
+      renderStoredComments();
+    } catch (error) {
+      commentStatus.textContent = "අදහස සුරැකීමට නොහැකි විය. Browser storage සක්‍රීය කර නැවත උත්සාහ කරන්න.";
+    }
+  });
+}
+renderStoredComments();
+
 </script>
 </body>
 </html>
