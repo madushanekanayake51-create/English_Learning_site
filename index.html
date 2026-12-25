@@ -9,8 +9,8 @@
 :root {
   --navy: #14213d;
   --navy-2: #1d3158;
-  --blue: #3155b7;
-  --blue-dark: #243b80;
+  --blue: #2568dc;
+  --blue-dark: #1b4fae;
   --gold: #e4ae43;
   --ink: #1d2939;
   --muted: #667085;
@@ -25,7 +25,7 @@ body {
   margin: 0;
   font-family: "DM Sans", "Noto Sans Sinhala", Arial, sans-serif;
   background:
-    radial-gradient(circle at 100% 0%, rgba(49, 85, 183, 0.08), transparent 28rem),
+    radial-gradient(circle at 100% 0%, rgba(37, 104, 220, 0.08), transparent 28rem),
     var(--page);
   color: var(--ink);
   min-height: 100vh;
@@ -43,7 +43,7 @@ button {
 }
 button:hover { background: var(--blue-dark); transform: translateY(-1px); }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
-  outline: 3px solid rgba(49, 85, 183, 0.24);
+  outline: 3px solid rgba(37, 104, 220, 0.24);
   outline-offset: 3px;
 }
 .urgent-ai-banner {
@@ -148,7 +148,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   overflow: hidden;
   border-radius: 24px;
   background:
-    linear-gradient(115deg, rgba(20, 33, 61, 0.97) 0%, rgba(29, 49, 88, 0.94) 68%, rgba(49, 85, 183, 0.86) 100%);
+    linear-gradient(115deg, rgba(20, 33, 61, 0.97) 0%, rgba(29, 49, 88, 0.94) 68%, rgba(37, 104, 220, 0.86) 100%);
   color: #fff;
   box-shadow: 0 20px 55px rgba(20, 33, 61, 0.16);
 }
@@ -262,14 +262,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .pronoun-item strong {
   display: block;
-  color: #243b80;
+  color: #1b4fae;
   font-size: 1.05rem;
   margin-bottom: 4px;
 }
 .voice-status {
   min-height: 24px;
   margin: 12px 0 0;
-  color: #243b80;
+  color: #1b4fae;
   font-weight: 700;
 }
 .speaking-toolbar,
@@ -294,14 +294,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .speaking-question {
   background: #eef4ff;
-  border-left: 5px solid #3155b7;
+  border-left: 5px solid #2568dc;
   border-radius: 10px;
   padding: 18px;
   margin: 14px 0;
 }
 .speaking-question strong {
   display: block;
-  color: #243b80;
+  color: #1b4fae;
   font-size: clamp(1.15rem, 4vw, 1.5rem);
   margin-bottom: 8px;
 }
@@ -325,7 +325,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   border: 1px solid #cbd8f4;
   border-radius: 999px;
   background: #f7f9ff;
-  color: #243b80;
+  color: #1b4fae;
   padding: 7px 11px;
   font-weight: 700;
   cursor: pointer;
@@ -352,8 +352,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   outline: none;
 }
 .speaking-answer-input:focus {
-  border-color: #3155b7;
-  box-shadow: 0 0 0 3px rgba(49, 85, 183, 0.12);
+  border-color: #2568dc;
+  box-shadow: 0 0 0 3px rgba(37, 104, 220, 0.12);
 }
 .speaking-answer-feedback {
   min-height: 24px;
@@ -372,7 +372,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .speaking-secondary {
   background: #e9efff;
-  color: #243b80;
+  color: #1b4fae;
 }
 .vocabulary-library {
   background:
@@ -417,8 +417,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   outline: none;
 }
 .library-search:focus {
-  border-color: #3155b7;
-  box-shadow: 0 0 0 3px rgba(49, 85, 183, 0.12);
+  border-color: #2568dc;
+  box-shadow: 0 0 0 3px rgba(37, 104, 220, 0.12);
 }
 .library-shelf {
   display: grid;
@@ -456,7 +456,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #3155b7;
+  background: #2568dc;
   color: #fff;
   line-height: 1;
 }
@@ -529,7 +529,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   color: #f2b01e;
   filter: none;
   transform: scale(1.08);
-  outline: 2px solid #3155b7;
+  outline: 2px solid #2568dc;
   outline-offset: 2px;
 }
 .rating-message {
@@ -562,8 +562,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   line-height: 1.5;
 }
 .comment-text:focus {
-  border-color: #3155b7;
-  box-shadow: 0 0 0 3px rgba(49, 85, 183, 0.12);
+  border-color: #2568dc;
+  box-shadow: 0 0 0 3px rgba(37, 104, 220, 0.12);
   outline: none;
 }
 .comment-options { display: flex; gap: 10px; margin: 12px 0; }
@@ -581,12 +581,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   font-weight: 700;
 }
 .comment-option input:checked + label {
-  border-color: #3155b7;
+  border-color: #2568dc;
   background: #eaf0ff;
-  box-shadow: 0 0 0 2px rgba(49, 85, 183, 0.12);
+  box-shadow: 0 0 0 2px rgba(37, 104, 220, 0.12);
 }
 .comment-option input:focus-visible + label {
-  outline: 2px solid #3155b7;
+  outline: 2px solid #2568dc;
   outline-offset: 2px;
 }
 .comment-submit {
@@ -594,13 +594,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   min-height: 44px;
   border: 0;
   border-radius: 10px;
-  background: #3155b7;
+  background: #2568dc;
   color: #fff;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
-.comment-submit:hover { background: #243e8f; }
+.comment-submit:hover { background: #1b4fae; }
 .comment-status {
   min-height: 24px;
   margin: 10px 0 0;
@@ -615,14 +615,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   border-radius: 999px;
   padding: 4px 10px;
   background: #eaf0ff;
-  color: #243b80;
+  color: #1b4fae;
   font-size: 0.82rem;
   font-weight: 700;
 }
 .review-sentiment.bad { background: #fff0f0; color: #a33a3a; }
 .reviews-heading {
   margin: 0 0 6px;
-  color: #243b80;
+  color: #1b4fae;
 }
 .reviews-intro {
   margin: 0 0 18px;
